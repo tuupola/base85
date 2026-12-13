@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file, in reverse
 chronological order by release.
 
+## [2.1.2](https://github.com/tuupola/base85/compare/2.1.1...2.1.2) - 2026-12-13
+
+### Fixed
+
+- An `InvalidArgumentException` is now thrown if input contains groups larger than 32 bits ([#32](https://github.com/tuupola/base85/issues/32)).
+
 ## [2.1.1](https://github.com/tuupola/base85/compare/2.1.0...2.1.1) - 2025-12-29
 
 ### Fixed
