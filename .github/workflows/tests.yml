@@ -50,8 +50,12 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
-          extensions: gmp
           coverage: none
+      - name: Enable GMP
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.4-gmp
+          php -m | grep -qi gmp
       - name: Require 32-bit PHP
         run: php -r 'if (PHP_INT_SIZE !== 4) { fwrite(STDERR, "Expected 32-bit PHP, PHP_INT_SIZE=".PHP_INT_SIZE.PHP_EOL); exit(1); }'
       - name: Install dependencies
