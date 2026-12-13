@@ -51,11 +51,27 @@ jobs:
         with:
           php-version: "8.4"
           coverage: none
-      - name: Enable GMP
+      - name: Build GMP extension
         run: |
           sudo apt-get update
-          sudo apt-get install -y php8.4-gmp
-          php -m | grep -qi gmp
+          sudo apt-get install -y autoconf build-essential curl libgmp-dev
+          VERSION=$(php -r 'echo PHP_VERSION;')
+          cd "$(mktemp -d)"
+          curl -fsSL "https://www.php.net/distributions/php-${VERSION}.tar.gz" | tar xz
+          cd "php-${VERSION}/ext/gmp"
+          phpize
+          ./configure --with-gmp
+          make -j"$(nproc)"
+          sudo make install
+          SCAN_DIR=$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')
+          if [ -z "$SCAN_DIR" ]; then
+            echo "PHP_CONFIG_FILE_SCAN_DIR is empty" >&2
+            php --ini
+            exit 1
+          fi
+          sudo mkdir -p "$SCAN_DIR"
+          echo "extension=gmp.so" | sudo tee "$SCAN_DIR/20-gmp.ini"
+          php -m | grep -qx gmp
       - name: Require 32-bit PHP
         run: php -r 'if (PHP_INT_SIZE !== 4) { fwrite(STDERR, "Expected 32-bit PHP, PHP_INT_SIZE=".PHP_INT_SIZE.PHP_EOL); exit(1); }'
       - name: Install dependencies
