@@ -41,7 +41,7 @@ jobs:
 
   i386:
     name: 32-bit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container: shivammathur/node:php-8.4-bookworm-i386
     steps:
       - name: Checkout code
