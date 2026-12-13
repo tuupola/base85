@@ -6,7 +6,8 @@ jobs:
       fail-fast: false
       matrix:
         operating-system: [ubuntu-latest]
-        php-versions: ["7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"]
+        php-versions:
+          ["7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"]
     runs-on: ${{ matrix.operating-system }}
     steps:
       - name: Checkout code
@@ -37,3 +38,23 @@ jobs:
         run: make static
       - name: Upload coverage
         uses: codecov/codecov-action@v1
+
+  i386:
+    name: 32-bit
+    runs-on: ubuntu-latest
+    container: shivammathur/node:php-8.4-bookworm-i386
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup PHP and extensions
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: gmp
+          coverage: none
+      - name: Require 32-bit PHP
+        run: php -r 'if (PHP_INT_SIZE !== 4) { fwrite(STDERR, "Expected 32-bit PHP, PHP_INT_SIZE=".PHP_INT_SIZE.PHP_EOL); exit(1); }'
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Run unit tests
+        run: vendor/bin/phpunit
